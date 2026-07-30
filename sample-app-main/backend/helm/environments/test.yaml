@@ -5,10 +5,14 @@ image:
   tag: pending-first-pipeline
 
 ingress:
+  managedCertificate:
+    enabled: true
+    name: voyager-backend-test-public
+    domains:
+      - backend.test-public.hasitha-voyager.website
   annotations:
     external-dns.alpha.kubernetes.io/hostname: backend.test-public.hasitha-voyager.website
     external-dns.alpha.kubernetes.io/ttl: "300"
-    networking.gke.io/certmap: voyager-test-public
   hosts:
     - host: backend.test-public.hasitha-voyager.website
       paths:

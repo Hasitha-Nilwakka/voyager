@@ -7,10 +7,14 @@ image:
 apiUrl: https://backend.test-public.hasitha-voyager.website
 
 ingress:
+  managedCertificate:
+    enabled: true
+    name: voyager-frontend-test-public
+    domains:
+      - frontend.test-public.hasitha-voyager.website
   annotations:
     external-dns.alpha.kubernetes.io/hostname: frontend.test-public.hasitha-voyager.website
     external-dns.alpha.kubernetes.io/ttl: "300"
-    networking.gke.io/certmap: voyager-test-public
   hosts:
     - host: frontend.test-public.hasitha-voyager.website
       paths:

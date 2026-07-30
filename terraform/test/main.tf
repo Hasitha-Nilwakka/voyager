@@ -72,7 +72,6 @@ resource "helm_release" "argocd" {
         hostname         = "argocd.test-public.hasitha-voyager.website"
         annotations = {
           "external-dns.alpha.kubernetes.io/hostname" = "argocd.test-public.hasitha-voyager.website"
-          "networking.gke.io/certmap"                 = "voyager-test-public"
         }
         gke = {
           backendConfig = {
@@ -92,7 +91,7 @@ resource "helm_release" "argocd" {
             }
           }
           managedCertificate = {
-            create = false
+            create = true
           }
         }
       }

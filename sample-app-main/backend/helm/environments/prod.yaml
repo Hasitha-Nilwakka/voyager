@@ -5,10 +5,14 @@ image:
   tag: pending-production-approval
 
 ingress:
+  managedCertificate:
+    enabled: true
+    name: voyager-backend-prod-public
+    domains:
+      - api.hasitha-voyager.website
   annotations:
     external-dns.alpha.kubernetes.io/hostname: api.hasitha-voyager.website
     external-dns.alpha.kubernetes.io/ttl: "300"
-    networking.gke.io/certmap: voyager-prod-public
   hosts:
     - host: api.hasitha-voyager.website
       paths:

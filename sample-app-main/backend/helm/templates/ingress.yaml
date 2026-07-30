@@ -1,4 +1,16 @@
 {{- if .Values.ingress.enabled }}
+{{- if .Values.ingress.managedCertificate.enabled }}
+apiVersion: networking.gke.io/v1
+kind: ManagedCertificate
+metadata:
+  name: {{ .Values.ingress.managedCertificate.name }}
+  labels:
+    {{- include "voyager-backend.labels" . | nindent 4 }}
+spec:
+  domains:
+    {{- toYaml .Values.ingress.managedCertificate.domains | nindent 4 }}
+---
+{{- end }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -7,6 +19,9 @@ metadata:
     {{- include "voyager-backend.labels" . | nindent 4 }}
   annotations:
     {{- toYaml .Values.ingress.annotations | nindent 4 }}
+    {{- if .Values.ingress.managedCertificate.enabled }}
+    networking.gke.io/managed-certificates: {{ .Values.ingress.managedCertificate.name | quote }}
+    {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
   rules:

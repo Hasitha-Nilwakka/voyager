@@ -17,6 +17,10 @@ apiUrl: https://backend.test-public.hasitha-voyager.website
 ingress:
   enabled: true
   className: gce
+  managedCertificate:
+    enabled: false
+    name: ""
+    domains: []
   annotations:
     external-dns.alpha.kubernetes.io/ttl: "300"
   hosts:
