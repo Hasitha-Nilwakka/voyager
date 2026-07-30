@@ -1,0 +1,17 @@
+config:
+  datasourceSecret:
+    name: postgres-exporter
+    key: DATA_SOURCE_NAME
+
+serviceMonitor:
+  enabled: true
+  labels:
+    release: kube-prometheus-stack
+
+nodeSelector:
+  workload: monitoring
+tolerations:
+  - key: workload
+    operator: Equal
+    value: monitoring
+    effect: NoSchedule

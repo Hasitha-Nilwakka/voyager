@@ -1,0 +1,58 @@
+{{- range .Values.applications }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .name }}-{{ $.Values.environment }}
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ .wave | default "0" | quote }}
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: voyager-{{ $.Values.environment }}
+  destination:
+    server: {{ $.Values.destinationServer }}
+    namespace: {{ .namespace }}
+  {{- if .chart }}
+  sources:
+    - repoURL: {{ .repoURL | quote }}
+      chart: {{ .chart }}
+      targetRevision: {{ .version | quote }}
+      helm:
+        releaseName: {{ .releaseName | default .name }}
+        valueFiles:
+          {{- range .valuesFiles }}
+          - $values/{{ . }}
+          {{- end }}
+    - repoURL: {{ $.Values.repoURL | quote }}
+      targetRevision: {{ $.Values.targetRevision | quote }}
+      ref: values
+  {{- else }}
+  source:
+    repoURL: {{ $.Values.repoURL | quote }}
+    targetRevision: {{ $.Values.targetRevision | quote }}
+    path: {{ .path }}
+    helm:
+      releaseName: {{ .releaseName | default .name }}
+      {{- with .valueFiles }}
+      valueFiles:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+  {{- end }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+      - PruneLast=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+{{- end }}

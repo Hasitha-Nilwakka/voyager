@@ -1,0 +1,8 @@
+txtOwnerId: voyager-prod
+domainFilters:
+  - hasitha-voyager.website
+extraArgs:
+  - --google-project=hasitha-voyager-prod-681195
+serviceAccount:
+  annotations:
+    iam.gke.io/gcp-service-account: voyager-external-dns@hasitha-voyager-prod-681195.iam.gserviceaccount.com

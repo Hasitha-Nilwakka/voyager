@@ -1,0 +1,246 @@
+stages:
+  - test
+  - validate
+  - build
+  - update_test
+  - deploy_test
+  - promote_prod
+  - deploy_prod
+  - rollback
+
+variables:
+  DOCKER_TLS_CERTDIR: "/certs"
+  REGISTRY_HOST: "${GCP_REGION}-docker.pkg.dev"
+  IMAGE_PREFIX: "${REGISTRY_HOST}/${GCP_SHARED_PROJECT_ID}/voyager-images"
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
+backend_tests:
+  stage: test
+  image: golang:1.24-alpine3.21
+  services:
+    - name: postgres:17-alpine3.21
+      alias: postgres
+  variables:
+    POSTGRES_USER: voyager_test
+    POSTGRES_PASSWORD: voyager_test
+    POSTGRES_DB: voyager_test
+    POSTGRES_SERVER_HOST: postgres
+    POSTGRES_SSLMODE: disable
+    CLIENT_URL: http://localhost:3000
+    SERVER_PORT: ":8080"
+    JWT_KEY: test-only-ci-key
+    RUN_MIGRATION: "true"
+  script:
+    - cd sample-app-main/backend
+    - go test ./... -coverprofile=coverage.out
+  artifacts:
+    when: always
+    paths:
+      - sample-app-main/backend/coverage.out
+
+helm_validate:
+  stage: validate
+  image:
+    name: alpine/helm:4.2.3
+    entrypoint: [""]
+  script:
+    - helm lint sample-app-main/backend/helm
+    - helm lint sample-app-main/frontend/helm
+    - helm lint platform/config
+    - helm lint argocd
+    - helm template backend-test sample-app-main/backend/helm -f sample-app-main/backend/helm/environments/test.yaml >/dev/null
+    - helm template frontend-test sample-app-main/frontend/helm -f sample-app-main/frontend/helm/environments/test.yaml >/dev/null
+    - helm template platform-test platform/config -f platform/config/values-test.yaml >/dev/null
+    - helm template voyager-test argocd -f argocd/test-values.yaml >/dev/null
+    - helm template voyager-prod argocd -f argocd/prod-values.yaml >/dev/null
+
+terraform_validate:
+  stage: validate
+  image:
+    name: hashicorp/terraform:1.14.6
+    entrypoint: [""]
+  script:
+    - terraform fmt -check -recursive terraform
+    - cd terraform/bootstrap
+    - terraform init -backend=false
+    - terraform validate
+
+.gcp_auth:
+  image:
+    name: google/cloud-sdk:alpine
+    entrypoint: [""]
+  id_tokens:
+    GITLAB_OIDC_TOKEN:
+      aud: $GCP_WIF_AUDIENCE
+  before_script:
+    - apk add --no-cache docker-cli
+    - printf '%s' "$GITLAB_OIDC_TOKEN" > .gitlab-oidc-token
+    - gcloud iam workload-identity-pools create-cred-config "$GCP_WIF_PROVIDER"
+      --service-account="$GCP_CI_SERVICE_ACCOUNT"
+      --credential-source-file=.gitlab-oidc-token
+      --output-file=.gcp-wif.json
+    - gcloud auth login --cred-file=.gcp-wif.json
+
+build_images:
+  stage: build
+  extends: .gcp_auth
+  services:
+    - name: docker:28.0.4-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_CERT_PATH: /certs/client
+    DOCKER_TLS_VERIFY: "1"
+  script:
+    - gcloud auth configure-docker "$REGISTRY_HOST" --quiet
+    - docker build --pull -t "$IMAGE_PREFIX/backend:$CI_COMMIT_SHA" sample-app-main/backend
+    - docker build --pull -t "$IMAGE_PREFIX/frontend:$CI_COMMIT_SHA" sample-app-main/frontend
+    - docker push "$IMAGE_PREFIX/backend:$CI_COMMIT_SHA"
+    - docker push "$IMAGE_PREFIX/frontend:$CI_COMMIT_SHA"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+.gitops_commit:
+  image: alpine:3.22
+  before_script:
+    - apk add --no-cache git
+    - git config user.name "Voyager GitLab CI"
+    - git config user.email "voyager-ci@invalid.local"
+    - git remote set-url origin
+      "https://oauth2:${GITOPS_PUSH_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+
+update_test_values:
+  stage: update_test
+  extends: .gitops_commit
+  needs: [build_images]
+  resource_group: gitops-main
+  script:
+    - git fetch origin "$CI_DEFAULT_BRANCH"
+    - git checkout -B "$CI_DEFAULT_BRANCH" "origin/$CI_DEFAULT_BRANCH"
+    - >-
+      sed -i -E "s/^  tag: .*/  tag: ${CI_COMMIT_SHA}/"
+      sample-app-main/backend/helm/environments/test.yaml
+    - >-
+      sed -i -E "s/^  tag: .*/  tag: ${CI_COMMIT_SHA}/"
+      sample-app-main/frontend/helm/environments/test.yaml
+    - git add sample-app-main/backend/helm/environments/test.yaml
+      sample-app-main/frontend/helm/environments/test.yaml
+    - 'git commit -m "deploy(test): ${CI_COMMIT_SHA} [skip ci]"'
+    - git push origin "HEAD:${CI_DEFAULT_BRANCH}"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+.argocd:
+  image:
+    name: quay.io/argoproj/argocd:v3.4.5
+    entrypoint: [""]
+
+deploy_test:
+  stage: deploy_test
+  extends: .argocd
+  needs: [update_test_values]
+  environment:
+    name: test
+    url: https://frontend.test-public.hasitha-voyager.website
+  script:
+    - argocd login "$ARGOCD_TEST_SERVER" --auth-token "$ARGOCD_TEST_AUTH_TOKEN" --grpc-web
+    - argocd app get backend-test --hard-refresh
+    - argocd app sync backend-test --prune --timeout 900
+    - argocd app wait backend-test --sync --health --timeout 900
+    - argocd app get frontend-test --hard-refresh
+    - argocd app sync frontend-test --prune --timeout 900
+    - argocd app wait frontend-test --sync --health --timeout 900
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+promote_prod_values:
+  stage: promote_prod
+  extends: .gitops_commit
+  needs: [deploy_test]
+  resource_group: gitops-main
+  environment:
+    name: production
+    action: prepare
+  script:
+    - git fetch origin "$CI_DEFAULT_BRANCH"
+    - git checkout -B "$CI_DEFAULT_BRANCH" "origin/$CI_DEFAULT_BRANCH"
+    - >-
+      sed -i -E "s/^  tag: .*/  tag: ${CI_COMMIT_SHA}/"
+      sample-app-main/backend/helm/environments/prod.yaml
+    - >-
+      sed -i -E "s/^  tag: .*/  tag: ${CI_COMMIT_SHA}/"
+      sample-app-main/frontend/helm/environments/prod.yaml
+    - git add sample-app-main/backend/helm/environments/prod.yaml
+      sample-app-main/frontend/helm/environments/prod.yaml
+    - 'git commit -m "deploy(prod): ${CI_COMMIT_SHA} [skip ci]"'
+    - git push origin "HEAD:${CI_DEFAULT_BRANCH}"
+  when: manual
+  allow_failure: false
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+deploy_prod:
+  stage: deploy_prod
+  extends: .argocd
+  needs: [promote_prod_values]
+  environment:
+    name: production
+    url: https://www.hasitha-voyager.website
+  script:
+    - argocd login "$ARGOCD_PROD_SERVER" --auth-token "$ARGOCD_PROD_AUTH_TOKEN" --grpc-web
+    - argocd app get backend-prod --hard-refresh
+    - argocd app sync backend-prod --prune --timeout 1200
+    - argocd app wait backend-prod --sync --health --timeout 1200
+    - argocd app get frontend-prod --hard-refresh
+    - argocd app sync frontend-prod --prune --timeout 1200
+    - argocd app wait frontend-prod --sync --health --timeout 1200
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+rollback_prod:
+  stage: rollback
+  extends: .gitops_commit
+  resource_group: gitops-main
+  environment:
+    name: production
+    action: prepare
+  script:
+    - test -n "$ROLLBACK_IMAGE_TAG"
+    - git fetch origin "$CI_DEFAULT_BRANCH"
+    - git checkout -B "$CI_DEFAULT_BRANCH" "origin/$CI_DEFAULT_BRANCH"
+    - >-
+      sed -i -E "s/^  tag: .*/  tag: ${ROLLBACK_IMAGE_TAG}/"
+      sample-app-main/backend/helm/environments/prod.yaml
+    - >-
+      sed -i -E "s/^  tag: .*/  tag: ${ROLLBACK_IMAGE_TAG}/"
+      sample-app-main/frontend/helm/environments/prod.yaml
+    - git add sample-app-main/backend/helm/environments/prod.yaml
+      sample-app-main/frontend/helm/environments/prod.yaml
+    - 'git commit -m "rollback(prod): images to ${ROLLBACK_IMAGE_TAG} [skip ci]"'
+    - git push origin "HEAD:${CI_DEFAULT_BRANCH}"
+  when: manual
+  allow_failure: false
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+verify_rollback_prod:
+  stage: rollback
+  extends: .argocd
+  needs: [rollback_prod]
+  environment:
+    name: production
+    action: verify
+  script:
+    - argocd login "$ARGOCD_PROD_SERVER" --auth-token "$ARGOCD_PROD_AUTH_TOKEN" --grpc-web
+    - argocd app get backend-prod --hard-refresh
+    - argocd app sync backend-prod --prune --timeout 1200
+    - argocd app wait backend-prod --sync --health --timeout 1200
+    - argocd app get frontend-prod --hard-refresh
+    - argocd app sync frontend-prod --prune --timeout 1200
+    - argocd app wait frontend-prod --sync --health --timeout 1200
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

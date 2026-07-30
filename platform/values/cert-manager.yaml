@@ -1,0 +1,37 @@
+crds:
+  enabled: true
+
+nodeSelector:
+  workload: tools
+tolerations:
+  - key: workload
+    operator: Equal
+    value: tools
+    effect: NoSchedule
+
+webhook:
+  nodeSelector:
+    workload: tools
+  tolerations:
+    - key: workload
+      operator: Equal
+      value: tools
+      effect: NoSchedule
+
+cainjector:
+  nodeSelector:
+    workload: tools
+  tolerations:
+    - key: workload
+      operator: Equal
+      value: tools
+      effect: NoSchedule
+
+startupapicheck:
+  nodeSelector:
+    workload: tools
+  tolerations:
+    - key: workload
+      operator: Equal
+      value: tools
+      effect: NoSchedule

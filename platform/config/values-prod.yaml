@@ -1,0 +1,6 @@
+projectId: hasitha-voyager-prod-681195
+clusterName: voyager-prod-gke
+clusterLocation: europe-north1
+environment: prod
+privateDomain: prod-private.hasitha-voyager.website
+privateCaPoolId: voyager-prod-private

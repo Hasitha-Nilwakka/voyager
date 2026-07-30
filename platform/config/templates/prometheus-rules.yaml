@@ -1,0 +1,31 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: voyager-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: voyager
+      rules:
+        - alert: VoyagerBackendUnavailable
+          expr: kube_deployment_status_replicas_available{namespace="sample-app",deployment="backend"} < 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: Voyager backend has no available replicas
+        - alert: VoyagerPostgresExporterDown
+          expr: up{job=~".*postgres.*"} == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: PostgreSQL exporter is unavailable
+        - alert: VoyagerTestAlert
+          expr: vector(0)
+          labels:
+            severity: info
+          annotations:
+            summary: Set the expression to vector(1) for the review alert demo

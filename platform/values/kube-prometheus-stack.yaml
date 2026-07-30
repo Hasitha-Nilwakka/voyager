@@ -1,0 +1,128 @@
+prometheusOperator:
+  admissionWebhooks:
+    enabled: false
+  nodeSelector:
+    workload: monitoring
+  tolerations:
+    - key: workload
+      operator: Equal
+      value: monitoring
+      effect: NoSchedule
+
+prometheus:
+  prometheusSpec:
+    retention: 15d
+    nodeSelector:
+      workload: monitoring
+    tolerations:
+      - key: workload
+        operator: Equal
+        value: monitoring
+        effect: NoSchedule
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          storageClassName: voyager-standard-rwo
+          resources:
+            requests:
+              storage: 20Gi
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+
+alertmanager:
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      receiver: messenger
+      group_by: ["alertname", "namespace"]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+    receivers:
+      - name: messenger
+        webhook_configs:
+          - send_resolved: true
+            url_file: /etc/alertmanager/secrets/alertmanager-receiver/receiver_url
+  alertmanagerSpec:
+    secrets:
+      - alertmanager-receiver
+    nodeSelector:
+      workload: monitoring
+    tolerations:
+      - key: workload
+        operator: Equal
+        value: monitoring
+        effect: NoSchedule
+    storage:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          storageClassName: voyager-standard-rwo
+          resources:
+            requests:
+              storage: 5Gi
+
+grafana:
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  serviceAccount:
+    create: true
+    name: kube-prometheus-stack-grafana
+    annotations:
+      iam.gke.io/gcp-service-account: voyager-grafana@hasitha-voyager-test-681195.iam.gserviceaccount.com
+  nodeSelector:
+    workload: monitoring
+  tolerations:
+    - key: workload
+      operator: Equal
+      value: monitoring
+      effect: NoSchedule
+  service:
+    type: LoadBalancer
+    annotations:
+      networking.gke.io/load-balancer-type: Internal
+  sidecar:
+    dashboards:
+      enabled: true
+      searchNamespace: ALL
+      label: grafana_dashboard
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          uid: prometheus
+          type: prometheus
+          access: proxy
+          url: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
+          isDefault: true
+        - name: Loki
+          uid: loki
+          type: loki
+          access: proxy
+          url: http://loki-gateway.loki.svc.cluster.local
+        - name: Google Cloud Monitoring
+          uid: google-cloud-monitoring
+          type: stackdriver
+          access: proxy
+          jsonData:
+            authenticationType: gceDefault
+            defaultProject: hasitha-voyager-test-681195
+
+kube-state-metrics:
+  nodeSelector:
+    workload: monitoring
+  tolerations:
+    - key: workload
+      operator: Equal
+      value: monitoring
+      effect: NoSchedule
+
+prometheus-node-exporter:
+  tolerations:
+    - operator: Exists

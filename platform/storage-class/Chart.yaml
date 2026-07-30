@@ -1,0 +1,5 @@
+apiVersion: v2
+name: voyager-storage-class
+description: Cost-optimized GKE persistent disk storage class for Voyager
+type: application
+version: 0.1.0

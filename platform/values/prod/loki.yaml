@@ -1,0 +1,13 @@
+loki:
+  storage:
+    bucketNames:
+      chunks: hasitha-voyager-prod-681195-voyager-logs
+      ruler: hasitha-voyager-prod-681195-voyager-logs
+      admin: hasitha-voyager-prod-681195-voyager-logs
+serviceAccount:
+  annotations:
+    iam.gke.io/gcp-service-account: voyager-loki@hasitha-voyager-prod-681195.iam.gserviceaccount.com
+singleBinary:
+  replicas: 2
+  persistence:
+    size: 50Gi

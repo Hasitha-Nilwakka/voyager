@@ -1,0 +1,90 @@
+environment: test
+repoURL: https://gitlab.com/hasitha.nilwakka/voyager.git
+targetRevision: main
+
+applications:
+  - name: storage-class
+    namespace: default
+    path: platform/storage-class
+    wave: "-5"
+  - name: external-secrets
+    namespace: external-secrets
+    repoURL: https://charts.external-secrets.io
+    chart: external-secrets
+    version: 2.8.0
+    valuesFiles:
+      - platform/values/external-secrets.yaml
+      - platform/values/test/external-secrets.yaml
+    wave: "-4"
+  - name: cert-manager
+    namespace: cert-manager
+    repoURL: https://charts.jetstack.io
+    chart: cert-manager
+    version: v1.21.0
+    valuesFiles: [platform/values/cert-manager.yaml]
+    wave: "-4"
+  - name: google-cas-issuer
+    namespace: cert-manager
+    repoURL: https://charts.jetstack.io
+    chart: cert-manager-google-cas-issuer
+    version: v0.12.0
+    valuesFiles:
+      - platform/values/google-cas-issuer.yaml
+      - platform/values/test/google-cas-issuer.yaml
+    wave: "-3"
+  - name: external-dns
+    namespace: external-dns
+    repoURL: https://kubernetes-sigs.github.io/external-dns/
+    chart: external-dns
+    version: 1.21.1
+    valuesFiles:
+      - platform/values/external-dns.yaml
+      - platform/values/test/external-dns.yaml
+    wave: "-3"
+  - name: kube-prometheus-stack
+    namespace: monitoring
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    version: 87.21.0
+    valuesFiles:
+      - platform/values/kube-prometheus-stack.yaml
+      - platform/values/test/kube-prometheus-stack.yaml
+    wave: "-2"
+  - name: loki
+    namespace: loki
+    repoURL: https://grafana-community.github.io/helm-charts
+    chart: loki
+    version: 18.7.0
+    valuesFiles:
+      - platform/values/loki.yaml
+      - platform/values/test/loki.yaml
+    wave: "-2"
+  - name: alloy
+    namespace: alloy
+    repoURL: https://grafana.github.io/helm-charts
+    chart: alloy
+    version: 1.11.0
+    valuesFiles: [platform/values/alloy.yaml]
+    wave: "-1"
+  - name: postgres-exporter
+    namespace: monitoring
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: prometheus-postgres-exporter
+    version: 8.2.0
+    valuesFiles: [platform/values/postgres-exporter.yaml]
+    wave: "-1"
+  - name: platform-config
+    namespace: default
+    path: platform/config
+    valueFiles: [values-test.yaml]
+    wave: "0"
+  - name: backend
+    namespace: sample-app
+    path: sample-app-main/backend/helm
+    valueFiles: [environments/test.yaml]
+    wave: "1"
+  - name: frontend
+    namespace: sample-app
+    path: sample-app-main/frontend/helm
+    valueFiles: [environments/test.yaml]
+    wave: "1"

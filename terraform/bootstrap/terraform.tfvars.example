@@ -1,0 +1,14 @@
+organization_id      = "REPLACE_ME"
+billing_account_id   = "REPLACE_ME"
+shared_project_id    = "REPLACE_ME-voyager-shared"
+test_project_id      = "REPLACE_ME-voyager-test"
+prod_project_id      = "REPLACE_ME-voyager-prod"
+state_bucket_name    = "REPLACE_ME-voyager-terraform-state"
+region               = "europe-north1"
+billing_alert_email  = "REPLACE_ME@example.com"
+
+monthly_budgets_eur = {
+  shared = 25
+  test   = 150
+  prod   = 400
+}

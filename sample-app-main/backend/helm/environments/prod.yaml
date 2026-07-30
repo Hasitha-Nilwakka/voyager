@@ -1,0 +1,24 @@
+replicaCount: 2
+
+image:
+  repository: europe-north1-docker.pkg.dev/hasitha-voyager-shared-681195/voyager-images/backend
+  tag: pending-production-approval
+
+ingress:
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: api.hasitha-voyager.website
+    external-dns.alpha.kubernetes.io/ttl: "300"
+    networking.gke.io/certmap: voyager-prod-public
+  hosts:
+    - host: api.hasitha-voyager.website
+      paths:
+        - path: /*
+          pathType: ImplementationSpecific
+
+config:
+  clientUrl: https://www.hasitha-voyager.website
+  postgresSslMode: require
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1

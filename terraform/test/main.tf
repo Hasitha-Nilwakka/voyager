@@ -1,0 +1,77 @@
+provider "google" {
+  project = var.project_id
+  region  = var.region
+}
+
+data "google_client_config" "current" {}
+
+module "environment" {
+  source = "../modules/environment"
+
+  project_id             = var.project_id
+  environment            = "test"
+  production             = false
+  region                 = var.region
+  zones                  = var.zones
+  domain                 = var.domain
+  database_tier          = "db-custom-1-3840"
+  authorized_admin_cidrs = var.authorized_admin_cidrs
+  node_max_count         = 2
+  node_machine_types = {
+    main       = "e2-small"
+    tools      = "e2-standard-2"
+    monitoring = "e2-standard-2"
+  }
+}
+
+provider "kubernetes" {
+  host  = "https://${module.environment.cluster.endpoint_dns}"
+  token = data.google_client_config.current.access_token
+}
+
+provider "helm" {
+  kubernetes = {
+    host  = "https://${module.environment.cluster.endpoint_dns}"
+    token = data.google_client_config.current.access_token
+  }
+}
+
+resource "helm_release" "argocd" {
+  name             = "argocd"
+  namespace        = "argocd"
+  create_namespace = true
+  repository       = "https://argoproj.github.io/argo-helm"
+  chart            = "argo-cd"
+  version          = var.argocd_chart_version
+  atomic           = true
+  timeout          = 900
+
+  values = [yamlencode({
+    global = {
+      nodeSelector = {
+        workload = "tools"
+      }
+      tolerations = [{
+        key      = "workload"
+        operator = "Equal"
+        value    = "tools"
+        effect   = "NoSchedule"
+      }]
+    }
+    server = {
+      service = {
+        type = "ClusterIP"
+      }
+    }
+    configs = {
+      params = {
+        "server.insecure" = true
+      }
+      cm = {
+        "application.resourceTrackingMethod" = "annotation"
+      }
+    }
+  })]
+
+  depends_on = [module.environment]
+}

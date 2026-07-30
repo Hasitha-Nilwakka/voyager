@@ -1,0 +1,6 @@
+projectId: hasitha-voyager-test-681195
+clusterName: voyager-test-gke
+clusterLocation: europe-north1-a
+environment: test
+privateDomain: test-private.hasitha-voyager.website
+privateCaPoolId: voyager-test-private

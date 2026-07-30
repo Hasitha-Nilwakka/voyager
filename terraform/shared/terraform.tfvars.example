@@ -1,0 +1,10 @@
+project_id = "REPLACE_ME-voyager-shared"
+region     = "europe-north1"
+
+environment_node_service_accounts = [
+  "voyager-gke-nodes@REPLACE_ME-voyager-test.iam.gserviceaccount.com",
+  "voyager-gke-nodes@REPLACE_ME-voyager-prod.iam.gserviceaccount.com",
+]
+
+gitlab_project_path   = "REPLACE_ME/voyager"
+gitlab_namespace_path = "REPLACE_ME"

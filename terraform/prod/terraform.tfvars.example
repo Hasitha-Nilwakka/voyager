@@ -1,0 +1,17 @@
+project_id = "REPLACE_ME-voyager-prod"
+domain     = "example.com"
+region     = "europe-north1"
+zones      = ["europe-north1-a", "europe-north1-b"]
+
+# Private/VPN networks only. Never use 0.0.0.0/0.
+authorized_admin_cidrs = ["10.20.0.0/16"]
+
+# Populate from `terraform -chdir=terraform/test output public_dns_name_servers`.
+public_dns_delegations = {
+  "test-public.example.com." = [
+    "ns-cloud-a1.googledomains.com.",
+    "ns-cloud-a2.googledomains.com.",
+    "ns-cloud-a3.googledomains.com.",
+    "ns-cloud-a4.googledomains.com.",
+  ]
+}

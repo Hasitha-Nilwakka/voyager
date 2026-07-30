@@ -1,0 +1,3 @@
+serviceAccount:
+  annotations:
+    iam.gke.io/gcp-service-account: voyager-cas-issuer@hasitha-voyager-test-681195.iam.gserviceaccount.com

@@ -1,0 +1,25 @@
+apiVersion: cas-issuer.jetstack.io/v1beta1
+kind: GoogleCASClusterIssuer
+metadata:
+  name: voyager-private-ca
+spec:
+  project: {{ .Values.projectId }}
+  location: {{ .Values.clusterLocation }}
+  caPoolId: {{ .Values.privateCaPoolId }}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: voyager-private-wildcard
+  namespace: monitoring
+spec:
+  secretName: voyager-private-tls
+  commonName: "*.{{ .Values.privateDomain }}"
+  dnsNames:
+    - "*.{{ .Values.privateDomain }}"
+  duration: 2160h
+  renewBefore: 360h
+  issuerRef:
+    name: voyager-private-ca
+    kind: GoogleCASClusterIssuer
+    group: cas-issuer.jetstack.io

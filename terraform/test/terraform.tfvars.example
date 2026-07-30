@@ -1,0 +1,7 @@
+project_id = "REPLACE_ME-voyager-test"
+domain     = "example.com"
+region     = "europe-north1"
+zones      = ["europe-north1-a"]
+
+# Private/VPN networks only. Never use 0.0.0.0/0.
+authorized_admin_cidrs = ["10.10.0.0/16"]

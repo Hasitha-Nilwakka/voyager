@@ -1,0 +1,18 @@
+replicaCount: 1
+
+image:
+  repository: europe-north1-docker.pkg.dev/hasitha-voyager-shared-681195/voyager-images/frontend
+  tag: pending-first-pipeline
+
+apiUrl: https://backend.test-public.hasitha-voyager.website
+
+ingress:
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: frontend.test-public.hasitha-voyager.website
+    external-dns.alpha.kubernetes.io/ttl: "300"
+    networking.gke.io/certmap: voyager-test-public
+  hosts:
+    - host: frontend.test-public.hasitha-voyager.website
+      paths:
+        - path: /*
+          pathType: ImplementationSpecific

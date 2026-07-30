@@ -1,0 +1,36 @@
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          resources:
+            requests:
+              storage: 10Gi
+
+grafana:
+  serviceAccount:
+    annotations:
+      iam.gke.io/gcp-service-account: voyager-grafana@hasitha-voyager-test-681195.iam.gserviceaccount.com
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          uid: prometheus
+          type: prometheus
+          access: proxy
+          url: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
+          isDefault: true
+        - name: Loki
+          uid: loki
+          type: loki
+          access: proxy
+          url: http://loki-gateway.loki.svc.cluster.local
+        - name: Google Cloud Monitoring
+          uid: google-cloud-monitoring
+          type: stackdriver
+          access: proxy
+          jsonData:
+            authenticationType: gceDefault
+            defaultProject: hasitha-voyager-test-681195

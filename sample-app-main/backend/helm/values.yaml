@@ -1,0 +1,54 @@
+replicaCount: 1
+
+image:
+  repository: europe-north1-docker.pkg.dev/hasitha-voyager-shared-681195/voyager-images/backend
+  tag: latest
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  create: true
+  name: voyager-backend
+
+service:
+  port: 8080
+
+ingress:
+  enabled: true
+  className: gce
+  annotations:
+    external-dns.alpha.kubernetes.io/ttl: "300"
+  hosts:
+    - host: backend.test-public.hasitha-voyager.website
+      paths:
+        - path: /*
+          pathType: ImplementationSpecific
+
+config:
+  clientUrl: https://frontend.test-public.hasitha-voyager.website
+  serverPort: ":8080"
+  runMigration: "true"
+  postgresSslMode: require
+
+externalSecret:
+  enabled: true
+  secretStoreName: gcp-secret-manager
+  remoteSecret: voyager-database
+  refreshInterval: 1h
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+nodeSelector:
+  workload: main
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+networkPolicy:
+  enabled: true

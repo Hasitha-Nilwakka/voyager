@@ -1,0 +1,27 @@
+provider:
+  name: google
+
+sources:
+  - ingress
+policy: sync
+registry: txt
+txtOwnerId: voyager-test
+domainFilters:
+  - test-public.hasitha-voyager.website
+
+extraArgs:
+  - --google-project=hasitha-voyager-test-681195
+
+serviceAccount:
+  create: true
+  name: external-dns
+  annotations:
+    iam.gke.io/gcp-service-account: voyager-external-dns@hasitha-voyager-test-681195.iam.gserviceaccount.com
+
+nodeSelector:
+  workload: tools
+tolerations:
+  - key: workload
+    operator: Equal
+    value: tools
+    effect: NoSchedule

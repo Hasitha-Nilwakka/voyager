@@ -1,0 +1,13 @@
+nameOverride: google-cas-issuer
+
+serviceAccount:
+  annotations:
+    iam.gke.io/gcp-service-account: voyager-cas-issuer@hasitha-voyager-test-681195.iam.gserviceaccount.com
+
+nodeSelector:
+  workload: tools
+tolerations:
+  - key: workload
+    operator: Equal
+    value: tools
+    effect: NoSchedule

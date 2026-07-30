@@ -1,0 +1,5 @@
+apiVersion: v2
+name: voyager-platform-config
+description: Cross-chart configuration for Voyager tools and monitoring
+type: application
+version: 0.1.0

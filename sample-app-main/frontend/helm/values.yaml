@@ -1,0 +1,44 @@
+replicaCount: 1
+
+image:
+  repository: europe-north1-docker.pkg.dev/hasitha-voyager-shared-681195/voyager-images/frontend
+  tag: latest
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  create: true
+  name: voyager-frontend
+
+service:
+  port: 3000
+
+apiUrl: https://backend.test-public.hasitha-voyager.website
+
+ingress:
+  enabled: true
+  className: gce
+  annotations:
+    external-dns.alpha.kubernetes.io/ttl: "300"
+  hosts:
+    - host: frontend.test-public.hasitha-voyager.website
+      paths:
+        - path: /*
+          pathType: ImplementationSpecific
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi
+
+nodeSelector:
+  workload: main
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+networkPolicy:
+  enabled: true

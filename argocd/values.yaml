@@ -1,0 +1,5 @@
+environment: test
+repoURL: https://gitlab.com/hasitha.nilwakka/voyager.git
+targetRevision: main
+destinationServer: https://kubernetes.default.svc
+applications: []

@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: voyager-{{ .Values.environment }}
+  namespace: argocd
+spec:
+  description: Voyager {{ .Values.environment }} applications
+  sourceRepos:
+    - {{ .Values.repoURL | quote }}
+    {{- range .Values.applications }}
+    - {{ .repoURL | default $.Values.repoURL | quote }}
+    {{- end }}
+  destinations:
+    - namespace: "*"
+      server: {{ .Values.destinationServer }}
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"

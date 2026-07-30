@@ -1,0 +1,2 @@
+bucket = "REPLACE_ME-voyager-terraform-state"
+prefix = "prod"
