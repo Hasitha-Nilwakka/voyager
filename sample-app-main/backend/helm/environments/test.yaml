@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: europe-north1-docker.pkg.dev/hasitha-voyager-shared-681195/voyager-images/backend
-  tag: pending-first-pipeline
+  tag: 5cf3f2dae6d477b1197211d1647de401e92638ad
 
 ingress:
   managedCertificate:
