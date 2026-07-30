@@ -169,7 +169,7 @@ deploy_test:
         fi
         sleep 5
       done
-    - argocd app wait backend-test --sync --health --timeout 900 --grpc-web
+    - argocd app wait backend-test --health --resource apps:Deployment:sample-app/backend --timeout 900 --grpc-web
     - |
       for attempt in $(seq 1 30); do
         if argocd app get frontend-test --hard-refresh --output json --grpc-web |
@@ -182,7 +182,7 @@ deploy_test:
         fi
         sleep 5
       done
-    - argocd app wait frontend-test --sync --health --timeout 900 --grpc-web
+    - argocd app wait frontend-test --health --resource apps:Deployment:sample-app/frontend --timeout 900 --grpc-web
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
@@ -242,7 +242,7 @@ deploy_prod:
         fi
         sleep 5
       done
-    - argocd app wait backend-prod --sync --health --timeout 1200 --grpc-web
+    - argocd app wait backend-prod --health --resource apps:Deployment:sample-app/backend --timeout 1200 --grpc-web
     - |
       for attempt in $(seq 1 30); do
         if argocd app get frontend-prod --hard-refresh --output json --grpc-web |
@@ -255,7 +255,7 @@ deploy_prod:
         fi
         sleep 5
       done
-    - argocd app wait frontend-prod --sync --health --timeout 1200 --grpc-web
+    - argocd app wait frontend-prod --health --resource apps:Deployment:sample-app/frontend --timeout 1200 --grpc-web
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
@@ -315,7 +315,7 @@ verify_rollback_prod:
         fi
         sleep 5
       done
-    - argocd app wait backend-prod --sync --health --timeout 1200 --grpc-web
+    - argocd app wait backend-prod --health --resource apps:Deployment:sample-app/backend --timeout 1200 --grpc-web
     - |
       for attempt in $(seq 1 30); do
         if argocd app get frontend-prod --hard-refresh --output json --grpc-web |
@@ -328,6 +328,6 @@ verify_rollback_prod:
         fi
         sleep 5
       done
-    - argocd app wait frontend-prod --sync --health --timeout 1200 --grpc-web
+    - argocd app wait frontend-prod --health --resource apps:Deployment:sample-app/frontend --timeout 1200 --grpc-web
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

@@ -19,11 +19,11 @@ metadata:
     {{- include "voyager-backend.labels" . | nindent 4 }}
   annotations:
     {{- toYaml .Values.ingress.annotations | nindent 4 }}
+    kubernetes.io/ingress.class: {{ .Values.ingress.className | quote }}
     {{- if .Values.ingress.managedCertificate.enabled }}
     networking.gke.io/managed-certificates: {{ .Values.ingress.managedCertificate.name | quote }}
     {{- end }}
 spec:
-  ingressClassName: {{ .Values.ingress.className }}
   rules:
     {{- range .Values.ingress.hosts }}
     - host: {{ .host | quote }}
