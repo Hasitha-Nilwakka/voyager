@@ -4,7 +4,7 @@ metadata:
   name: voyager-private-ca
 spec:
   project: {{ .Values.projectId }}
-  location: {{ .Values.clusterLocation }}
+  location: {{ .Values.privateCaPoolLocation }}
   caPoolId: {{ .Values.privateCaPoolId }}
 ---
 apiVersion: cert-manager.io/v1

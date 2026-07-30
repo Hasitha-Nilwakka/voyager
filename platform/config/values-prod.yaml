@@ -3,4 +3,5 @@ clusterName: voyager-prod-gke
 clusterLocation: europe-north1
 environment: prod
 privateDomain: prod-private.hasitha-voyager.website
+privateCaPoolLocation: europe-north1
 privateCaPoolId: voyager-prod-private

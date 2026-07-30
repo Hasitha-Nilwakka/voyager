@@ -3,4 +3,5 @@ clusterName: voyager-test-gke
 clusterLocation: europe-north1
 environment: test
 privateDomain: test-private.hasitha-voyager.website
+privateCaPoolLocation: europe-north1
 privateCaPoolId: voyager-test-private

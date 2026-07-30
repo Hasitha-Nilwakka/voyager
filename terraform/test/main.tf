@@ -18,7 +18,7 @@ module "environment" {
   authorized_admin_cidrs = var.authorized_admin_cidrs
   node_max_count         = 2
   node_machine_types = {
-    main       = "e2-small"
+    main       = "e2-medium"
     tools      = "e2-standard-2"
     monitoring = "e2-standard-2"
   }
