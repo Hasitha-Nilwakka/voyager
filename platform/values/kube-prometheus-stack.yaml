@@ -1,6 +1,8 @@
 prometheusOperator:
   admissionWebhooks:
     enabled: false
+  tls:
+    enabled: false
   nodeSelector:
     workload: monitoring
   tolerations:
@@ -91,6 +93,8 @@ grafana:
       enabled: true
       searchNamespace: ALL
       label: grafana_dashboard
+    datasources:
+      defaultDatasourceEnabled: false
   datasources:
     datasources.yaml:
       apiVersion: 1
