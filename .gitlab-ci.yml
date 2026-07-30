@@ -130,7 +130,12 @@ update_test_values:
     - git add sample-app-main/backend/helm/environments/test.yaml
       sample-app-main/frontend/helm/environments/test.yaml
     - 'git commit -m "deploy(test): ${CI_COMMIT_SHA} [skip ci]"'
+    - git rev-parse HEAD > gitops-test-revision.txt
     - git push origin "HEAD:${CI_DEFAULT_BRANCH}"
+  artifacts:
+    expire_in: 1 day
+    paths:
+      - gitops-test-revision.txt
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
@@ -142,18 +147,22 @@ update_test_values:
 deploy_test:
   stage: deploy_test
   extends: .argocd
-  needs: [update_test_values]
+  needs:
+    - job: update_test_values
+      artifacts: true
   environment:
     name: test
     url: https://frontend.test-public.hasitha-voyager.website
   script:
-    - argocd login "$ARGOCD_TEST_SERVER" --auth-token "$ARGOCD_TEST_AUTH_TOKEN" --grpc-web
-    - argocd app get backend-test --hard-refresh
-    - argocd app sync backend-test --prune --timeout 900
-    - argocd app wait backend-test --sync --health --timeout 900
-    - argocd app get frontend-test --hard-refresh
-    - argocd app sync frontend-test --prune --timeout 900
-    - argocd app wait frontend-test --sync --health --timeout 900
+    - export ARGOCD_SERVER="$ARGOCD_TEST_SERVER"
+    - export ARGOCD_AUTH_TOKEN="$ARGOCD_TEST_AUTH_TOKEN"
+    - export GITOPS_REVISION="$(cat gitops-test-revision.txt)"
+    - argocd app get backend-test --hard-refresh --grpc-web
+    - argocd app sync backend-test --revision "$GITOPS_REVISION" --prune --timeout 900 --grpc-web
+    - argocd app wait backend-test --sync --health --timeout 900 --grpc-web
+    - argocd app get frontend-test --hard-refresh --grpc-web
+    - argocd app sync frontend-test --revision "$GITOPS_REVISION" --prune --timeout 900 --grpc-web
+    - argocd app wait frontend-test --sync --health --timeout 900 --grpc-web
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
@@ -177,7 +186,12 @@ promote_prod_values:
     - git add sample-app-main/backend/helm/environments/prod.yaml
       sample-app-main/frontend/helm/environments/prod.yaml
     - 'git commit -m "deploy(prod): ${CI_COMMIT_SHA} [skip ci]"'
+    - git rev-parse HEAD > gitops-prod-revision.txt
     - git push origin "HEAD:${CI_DEFAULT_BRANCH}"
+  artifacts:
+    expire_in: 1 day
+    paths:
+      - gitops-prod-revision.txt
   when: manual
   allow_failure: false
   rules:
@@ -186,18 +200,22 @@ promote_prod_values:
 deploy_prod:
   stage: deploy_prod
   extends: .argocd
-  needs: [promote_prod_values]
+  needs:
+    - job: promote_prod_values
+      artifacts: true
   environment:
     name: production
     url: https://www.hasitha-voyager.website
   script:
-    - argocd login "$ARGOCD_PROD_SERVER" --auth-token "$ARGOCD_PROD_AUTH_TOKEN" --grpc-web
-    - argocd app get backend-prod --hard-refresh
-    - argocd app sync backend-prod --prune --timeout 1200
-    - argocd app wait backend-prod --sync --health --timeout 1200
-    - argocd app get frontend-prod --hard-refresh
-    - argocd app sync frontend-prod --prune --timeout 1200
-    - argocd app wait frontend-prod --sync --health --timeout 1200
+    - export ARGOCD_SERVER="$ARGOCD_PROD_SERVER"
+    - export ARGOCD_AUTH_TOKEN="$ARGOCD_PROD_AUTH_TOKEN"
+    - export GITOPS_REVISION="$(cat gitops-prod-revision.txt)"
+    - argocd app get backend-prod --hard-refresh --grpc-web
+    - argocd app sync backend-prod --revision "$GITOPS_REVISION" --prune --timeout 1200 --grpc-web
+    - argocd app wait backend-prod --sync --health --timeout 1200 --grpc-web
+    - argocd app get frontend-prod --hard-refresh --grpc-web
+    - argocd app sync frontend-prod --revision "$GITOPS_REVISION" --prune --timeout 1200 --grpc-web
+    - argocd app wait frontend-prod --sync --health --timeout 1200 --grpc-web
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
@@ -221,7 +239,12 @@ rollback_prod:
     - git add sample-app-main/backend/helm/environments/prod.yaml
       sample-app-main/frontend/helm/environments/prod.yaml
     - 'git commit -m "rollback(prod): images to ${ROLLBACK_IMAGE_TAG} [skip ci]"'
+    - git rev-parse HEAD > gitops-rollback-revision.txt
     - git push origin "HEAD:${CI_DEFAULT_BRANCH}"
+  artifacts:
+    expire_in: 1 day
+    paths:
+      - gitops-rollback-revision.txt
   when: manual
   allow_failure: false
   rules:
@@ -230,17 +253,21 @@ rollback_prod:
 verify_rollback_prod:
   stage: rollback
   extends: .argocd
-  needs: [rollback_prod]
+  needs:
+    - job: rollback_prod
+      artifacts: true
   environment:
     name: production
     action: verify
   script:
-    - argocd login "$ARGOCD_PROD_SERVER" --auth-token "$ARGOCD_PROD_AUTH_TOKEN" --grpc-web
-    - argocd app get backend-prod --hard-refresh
-    - argocd app sync backend-prod --prune --timeout 1200
-    - argocd app wait backend-prod --sync --health --timeout 1200
-    - argocd app get frontend-prod --hard-refresh
-    - argocd app sync frontend-prod --prune --timeout 1200
-    - argocd app wait frontend-prod --sync --health --timeout 1200
+    - export ARGOCD_SERVER="$ARGOCD_PROD_SERVER"
+    - export ARGOCD_AUTH_TOKEN="$ARGOCD_PROD_AUTH_TOKEN"
+    - export GITOPS_REVISION="$(cat gitops-rollback-revision.txt)"
+    - argocd app get backend-prod --hard-refresh --grpc-web
+    - argocd app sync backend-prod --revision "$GITOPS_REVISION" --prune --timeout 1200 --grpc-web
+    - argocd app wait backend-prod --sync --health --timeout 1200 --grpc-web
+    - argocd app get frontend-prod --hard-refresh --grpc-web
+    - argocd app sync frontend-prod --revision "$GITOPS_REVISION" --prune --timeout 1200 --grpc-web
+    - argocd app wait frontend-prod --sync --health --timeout 1200 --grpc-web
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
