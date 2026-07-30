@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: europe-north1-docker.pkg.dev/hasitha-voyager-shared-681195/voyager-images/backend
-  tag: 579c27421c705483ec482577ce1ad70729dd44d0
+  tag: f902efb6b17262270d1d6dd54360a3882bb7e652
 
 ingress:
   managedCertificate:
