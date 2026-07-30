@@ -18,7 +18,10 @@ spec:
         - protocol: TCP
           port: 8080
     - from:
-        - namespaceSelector: {}
+        - ipBlock:
+            cidr: 130.211.0.0/22
+        - ipBlock:
+            cidr: 35.191.0.0/16
       ports:
         - protocol: TCP
           port: 8080
