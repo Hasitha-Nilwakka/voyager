@@ -63,6 +63,40 @@ resource "helm_release" "argocd" {
     server = {
       service = {
         type = "ClusterIP"
+        annotations = {
+          "cloud.google.com/neg" = "{\"ingress\": true}"
+        }
+      }
+      ingress = {
+        enabled          = true
+        controller       = "gke"
+        ingressClassName = "gce"
+        hostname         = "argocd.hasitha-voyager.website"
+        annotations = {
+          "external-dns.alpha.kubernetes.io/hostname" = "argocd.hasitha-voyager.website"
+          "networking.gke.io/certmap"                 = "voyager-prod-public"
+        }
+        gke = {
+          backendConfig = {
+            healthCheck = {
+              checkIntervalSec   = 30
+              timeoutSec         = 5
+              healthyThreshold   = 1
+              unhealthyThreshold = 2
+              type               = "HTTP"
+              requestPath        = "/healthz"
+              port               = 8080
+            }
+          }
+          frontendConfig = {
+            redirectToHttps = {
+              enabled = true
+            }
+          }
+          managedCertificate = {
+            create = false
+          }
+        }
       }
     }
     configs = {
@@ -71,6 +105,16 @@ resource "helm_release" "argocd" {
       }
       cm = {
         "application.resourceTrackingMethod" = "annotation"
+        "accounts.gitlab-ci"                 = "apiKey"
+      }
+      rbac = {
+        "policy.default" = "role:readonly"
+        "policy.csv"     = <<-EOT
+          p, role:gitlab-ci, applications, get, voyager-prod/*, allow
+          p, role:gitlab-ci, applications, sync, voyager-prod/*, allow
+          p, role:gitlab-ci, applications, action/*, voyager-prod/*, allow
+          g, gitlab-ci, role:gitlab-ci
+        EOT
       }
     }
   })]
