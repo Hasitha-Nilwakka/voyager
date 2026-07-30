@@ -48,6 +48,7 @@ alertmanager:
         webhook_configs:
           - send_resolved: true
             url_file: /etc/alertmanager/secrets/alertmanager-receiver/receiver_url
+      - name: "null"
   alertmanagerSpec:
     secrets:
       - alertmanager-receiver
