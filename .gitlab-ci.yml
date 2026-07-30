@@ -157,11 +157,33 @@ deploy_test:
     - export ARGOCD_SERVER="$ARGOCD_TEST_SERVER"
     - export ARGOCD_AUTH_TOKEN="$ARGOCD_TEST_AUTH_TOKEN"
     - export GITOPS_REVISION="$(cat gitops-test-revision.txt)"
-    - argocd app get backend-test --hard-refresh --grpc-web
-    - argocd app sync backend-test --revision "$GITOPS_REVISION" --prune --timeout 900 --grpc-web
+    - |
+      for attempt in $(seq 1 30); do
+        if argocd app get backend-test --hard-refresh --output json --grpc-web |
+          grep -Fq "$GITOPS_REVISION"; then
+          break
+        fi
+        if [ "$attempt" -eq 30 ]; then
+          echo "backend-test did not resolve the expected GitOps revision"
+          exit 1
+        fi
+        sleep 5
+      done
+    - argocd app sync backend-test --prune --timeout 900 --grpc-web
     - argocd app wait backend-test --sync --health --timeout 900 --grpc-web
-    - argocd app get frontend-test --hard-refresh --grpc-web
-    - argocd app sync frontend-test --revision "$GITOPS_REVISION" --prune --timeout 900 --grpc-web
+    - |
+      for attempt in $(seq 1 30); do
+        if argocd app get frontend-test --hard-refresh --output json --grpc-web |
+          grep -Fq "$GITOPS_REVISION"; then
+          break
+        fi
+        if [ "$attempt" -eq 30 ]; then
+          echo "frontend-test did not resolve the expected GitOps revision"
+          exit 1
+        fi
+        sleep 5
+      done
+    - argocd app sync frontend-test --prune --timeout 900 --grpc-web
     - argocd app wait frontend-test --sync --health --timeout 900 --grpc-web
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
@@ -210,11 +232,33 @@ deploy_prod:
     - export ARGOCD_SERVER="$ARGOCD_PROD_SERVER"
     - export ARGOCD_AUTH_TOKEN="$ARGOCD_PROD_AUTH_TOKEN"
     - export GITOPS_REVISION="$(cat gitops-prod-revision.txt)"
-    - argocd app get backend-prod --hard-refresh --grpc-web
-    - argocd app sync backend-prod --revision "$GITOPS_REVISION" --prune --timeout 1200 --grpc-web
+    - |
+      for attempt in $(seq 1 30); do
+        if argocd app get backend-prod --hard-refresh --output json --grpc-web |
+          grep -Fq "$GITOPS_REVISION"; then
+          break
+        fi
+        if [ "$attempt" -eq 30 ]; then
+          echo "backend-prod did not resolve the expected GitOps revision"
+          exit 1
+        fi
+        sleep 5
+      done
+    - argocd app sync backend-prod --prune --timeout 1200 --grpc-web
     - argocd app wait backend-prod --sync --health --timeout 1200 --grpc-web
-    - argocd app get frontend-prod --hard-refresh --grpc-web
-    - argocd app sync frontend-prod --revision "$GITOPS_REVISION" --prune --timeout 1200 --grpc-web
+    - |
+      for attempt in $(seq 1 30); do
+        if argocd app get frontend-prod --hard-refresh --output json --grpc-web |
+          grep -Fq "$GITOPS_REVISION"; then
+          break
+        fi
+        if [ "$attempt" -eq 30 ]; then
+          echo "frontend-prod did not resolve the expected GitOps revision"
+          exit 1
+        fi
+        sleep 5
+      done
+    - argocd app sync frontend-prod --prune --timeout 1200 --grpc-web
     - argocd app wait frontend-prod --sync --health --timeout 1200 --grpc-web
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
@@ -263,11 +307,33 @@ verify_rollback_prod:
     - export ARGOCD_SERVER="$ARGOCD_PROD_SERVER"
     - export ARGOCD_AUTH_TOKEN="$ARGOCD_PROD_AUTH_TOKEN"
     - export GITOPS_REVISION="$(cat gitops-rollback-revision.txt)"
-    - argocd app get backend-prod --hard-refresh --grpc-web
-    - argocd app sync backend-prod --revision "$GITOPS_REVISION" --prune --timeout 1200 --grpc-web
+    - |
+      for attempt in $(seq 1 30); do
+        if argocd app get backend-prod --hard-refresh --output json --grpc-web |
+          grep -Fq "$GITOPS_REVISION"; then
+          break
+        fi
+        if [ "$attempt" -eq 30 ]; then
+          echo "backend-prod did not resolve the expected rollback revision"
+          exit 1
+        fi
+        sleep 5
+      done
+    - argocd app sync backend-prod --prune --timeout 1200 --grpc-web
     - argocd app wait backend-prod --sync --health --timeout 1200 --grpc-web
-    - argocd app get frontend-prod --hard-refresh --grpc-web
-    - argocd app sync frontend-prod --revision "$GITOPS_REVISION" --prune --timeout 1200 --grpc-web
+    - |
+      for attempt in $(seq 1 30); do
+        if argocd app get frontend-prod --hard-refresh --output json --grpc-web |
+          grep -Fq "$GITOPS_REVISION"; then
+          break
+        fi
+        if [ "$attempt" -eq 30 ]; then
+          echo "frontend-prod did not resolve the expected rollback revision"
+          exit 1
+        fi
+        sleep 5
+      done
+    - argocd app sync frontend-prod --prune --timeout 1200 --grpc-web
     - argocd app wait frontend-prod --sync --health --timeout 1200 --grpc-web
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
