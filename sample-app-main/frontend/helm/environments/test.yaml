@@ -12,11 +12,19 @@ ingress:
     name: voyager-frontend-test-public
     domains:
       - frontend.test-public.hasitha-voyager.website
+      - backend.test-public.hasitha-voyager.website
   annotations:
-    external-dns.alpha.kubernetes.io/hostname: frontend.test-public.hasitha-voyager.website
+    external-dns.alpha.kubernetes.io/hostname: frontend.test-public.hasitha-voyager.website,backend.test-public.hasitha-voyager.website
     external-dns.alpha.kubernetes.io/ttl: "300"
   hosts:
     - host: frontend.test-public.hasitha-voyager.website
       paths:
         - path: /*
           pathType: ImplementationSpecific
+  additionalHosts:
+    - host: backend.test-public.hasitha-voyager.website
+      paths:
+        - path: /*
+          pathType: ImplementationSpecific
+          serviceName: backend
+          servicePort: 8080

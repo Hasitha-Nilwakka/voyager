@@ -7,8 +7,9 @@ image:
 apiUrl: https://api.hasitha-voyager.website
 
 ingress:
+  enabled: false
   managedCertificate:
-    enabled: true
+    enabled: false
     name: voyager-frontend-prod-public
     domains:
       - www.hasitha-voyager.website

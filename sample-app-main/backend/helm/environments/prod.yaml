@@ -10,14 +10,22 @@ ingress:
     name: voyager-backend-prod-public
     domains:
       - api.hasitha-voyager.website
+      - www.hasitha-voyager.website
   annotations:
-    external-dns.alpha.kubernetes.io/hostname: api.hasitha-voyager.website
+    external-dns.alpha.kubernetes.io/hostname: api.hasitha-voyager.website,www.hasitha-voyager.website
     external-dns.alpha.kubernetes.io/ttl: "300"
   hosts:
     - host: api.hasitha-voyager.website
       paths:
         - path: /*
           pathType: ImplementationSpecific
+  additionalHosts:
+    - host: www.hasitha-voyager.website
+      paths:
+        - path: /*
+          pathType: ImplementationSpecific
+          serviceName: frontend
+          servicePort: 3000
 
 config:
   clientUrl: https://www.hasitha-voyager.website

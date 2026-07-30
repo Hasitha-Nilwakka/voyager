@@ -26,6 +26,7 @@ ingress:
       paths:
         - path: /*
           pathType: ImplementationSpecific
+  additionalHosts: []
 
 config:
   clientUrl: https://frontend.test-public.hasitha-voyager.website

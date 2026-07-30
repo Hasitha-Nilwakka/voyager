@@ -5,8 +5,9 @@ image:
   tag: 4e8b4e68044a907097b48cd1750590d49acb1cc0
 
 ingress:
+  enabled: false
   managedCertificate:
-    enabled: true
+    enabled: false
     name: voyager-backend-test-public
     domains:
       - backend.test-public.hasitha-voyager.website

@@ -28,6 +28,7 @@ ingress:
       paths:
         - path: /*
           pathType: ImplementationSpecific
+  additionalHosts: []
 
 resources:
   requests:
