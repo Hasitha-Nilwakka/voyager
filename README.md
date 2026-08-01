@@ -161,6 +161,8 @@ blast radius and recovery risk.
 ## Review
 
 Use [docs/review-guide.md](docs/review-guide.md) for the live demonstration,
+[docs/voyager-live-demo-script.md](docs/voyager-live-demo-script.md) for the
+criterion-by-criterion speaking script and command checklist,
 [docs/requirements-traceability.md](docs/requirements-traceability.md) for the
 mandatory checklist, and [docs/operations.md](docs/operations.md) for setup,
 rollback, backups, DNS demonstrations, and cleanup.

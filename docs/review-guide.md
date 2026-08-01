@@ -28,7 +28,7 @@ gcloud sql instances describe voyager-prod-postgres
 ```
 
 Point out private CIDRs, Cloud NAT, private nodes, the private control-plane IP,
-the three labeled pools, three production zones, regional production Cloud SQL,
+the three labeled pools, two production zones, regional production Cloud SQL,
 private database address, encryption, daily backups, and PITR.
 
 ## 4. DNS, certificates, and load balancers
