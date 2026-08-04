@@ -129,5 +129,6 @@ kube-state-metrics:
       effect: NoSchedule
 
 prometheus-node-exporter:
+  namespaceOverride: node-exporter
   tolerations:
     - operator: Exists
