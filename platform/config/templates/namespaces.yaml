@@ -9,14 +9,23 @@ metadata:
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/warn: restricted
 {{- end }}
-{{- range $name := list "monitoring" "alloy" }}
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: {{ $name }}
+  name: monitoring
+  labels:
+    # Prometheus Node Exporter requires host namespaces, host paths, and a
+    # host port to collect node-level metrics on every current and future node.
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: alloy
   labels:
     pod-security.kubernetes.io/enforce: baseline
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/warn: restricted
-{{- end }}
