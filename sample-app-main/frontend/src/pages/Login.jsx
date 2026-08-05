@@ -48,7 +48,7 @@ const Login = () => {
   return (
     <form onSubmit={handleSubmit}>
       <div className='wrapper'>
-        <h1>Login</h1>
+        <h1>Voyeger Login - Name Changed</h1>
 
         <input
           className='input'
