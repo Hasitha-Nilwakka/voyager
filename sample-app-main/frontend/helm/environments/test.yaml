@@ -13,11 +13,16 @@ ingress:
     domains:
       - frontend.test-public.hasitha-voyager.website
       - backend.test-public.hasitha-voyager.website
+      - dnstest.test-public.hasitha-voyager.website
   annotations:
-    external-dns.alpha.kubernetes.io/hostname: frontend.test-public.hasitha-voyager.website,backend.test-public.hasitha-voyager.website
+    external-dns.alpha.kubernetes.io/hostname: frontend.test-public.hasitha-voyager.website,backend.test-public.hasitha-voyager.website,dnstest.test-public.hasitha-voyager.website
     external-dns.alpha.kubernetes.io/ttl: "300"
   hosts:
     - host: frontend.test-public.hasitha-voyager.website
+      paths:
+        - path: /*
+          pathType: ImplementationSpecific
+    - host: dnstest.test-public.hasitha-voyager.website
       paths:
         - path: /*
           pathType: ImplementationSpecific
