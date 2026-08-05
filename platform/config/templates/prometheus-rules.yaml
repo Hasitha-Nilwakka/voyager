@@ -26,6 +26,7 @@ spec:
         - alert: VoyagerTestAlert
           expr: vector(1)
           labels:
+            namespace: voyager-review
             severity: info
           annotations:
             summary: Set the expression to vector(1) for the review alert demo
