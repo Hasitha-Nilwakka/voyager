@@ -24,7 +24,7 @@ spec:
           annotations:
             summary: PostgreSQL exporter is unavailable
         - alert: VoyagerTestAlert
-          expr: vector(1)
+          expr: vector(0)
           labels:
             severity: info
           annotations:
