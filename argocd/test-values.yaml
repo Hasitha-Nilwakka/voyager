@@ -85,6 +85,6 @@ applications:
     wave: "1"
   - name: frontend
     namespace: sample-app
-    path: sample-app-main/frontend/helm-addingError
+    path: sample-app-main/frontend/helm
     valueFiles: [environments/test.yaml]
     wave: "1"
